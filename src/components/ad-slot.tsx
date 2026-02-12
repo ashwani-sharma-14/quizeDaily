@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 interface AdSlotProps {
-  slot: "header" | "between" | "sticky" | "sidebar";
+  slot: "header" | "between" | "sidebar";
   className?: string;
 }
 
@@ -16,7 +16,6 @@ declare global {
 const SLOT_IDS: Record<string, string> = {
   header: "5135739460",   // replace with real IDs
   between: "1885925440",
-  sticky: "1234567892",
   sidebar: "2509576128",
 };
 
@@ -42,12 +41,15 @@ export function AdSlot({ slot, className = "" }: AdSlotProps) {
     }
   }, [clientId]);
 
-  // Dev fallback
-  if (!clientId || process.env.NODE_ENV !== "production") {
+  // Check if the current slot uses a placeholder ID
+  const isPlaceholderId = SLOT_IDS[slot] === "1234567890";
+
+  // Dev fallback or placeholder check
+  if (!clientId || process.env.NODE_ENV !== "production" || isPlaceholderId) {
     return (
       <div className="w-full h-[120px] bg-muted/40 border border-dashed rounded-lg flex items-center justify-center my-4">
         <span className="text-xs text-muted-foreground">
-          Advertisement (Test Mode)
+          Advertisement (Test Mode{isPlaceholderId ? " - Placeholder ID" : ""})
         </span>
       </div>
     );

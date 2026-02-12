@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Script from "next/script";
+
 import { Geist, Geist_Mono } from "next/font/google";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
-import { AdSlot } from "@/components/ad-slot";
+
 import { AuthProvider } from "@/components/auth-provider";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
@@ -38,19 +38,15 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-slate-50 min-h-screen`}
       >
         {adsenseClientId && (
-          <Script
-            async
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClientId}`}
-            crossOrigin="anonymous"
-          />
+     <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClientId}`}
+     crossOrigin="anonymous"></script>
         )}
         <AuthProvider>
           <Header />
           <main className="max-w-5xl mx-auto px-4 py-6">{children}</main>
           <Toaster position="top-center" richColors />
           <Footer />
-          {/* Mobile sticky ad */}
-          <AdSlot slot="sticky" />
+
         </AuthProvider>
       </body>
     </html>
