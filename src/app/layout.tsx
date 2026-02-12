@@ -6,7 +6,7 @@ import { Footer } from "@/components/footer";
 import { AdSlot } from "@/components/ad-slot";
 import { AuthProvider } from "@/components/auth-provider";
 import "./globals.css";
-
+import { Toaster } from "@/components/ui/sonner"
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -47,6 +47,7 @@ export default function RootLayout({
         <AuthProvider>
           <Header />
           <main className="max-w-5xl mx-auto px-4 py-6">{children}</main>
+          <Toaster position="top-center" richColors />
           <Footer />
           {/* Mobile sticky ad */}
           <AdSlot slot="sticky" />

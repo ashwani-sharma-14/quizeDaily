@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AdSlot } from "@/components/ad-slot";
+import { signIn } from "next-auth/react";
 
 interface QuizResultData {
   exam: string;
@@ -179,13 +180,26 @@ export default function ResultPage() {
                 Sign in to track your daily scores
               </p>
             </div>
-            <Button
-              variant="outline"
-              className="border-purple-300 text-purple-700 hover:bg-purple-100"
-              onClick={() => alert("Google login coming soon!")}
-            >
-              Sign in with Google
-            </Button>
+<Button
+  onClick={() =>
+    signIn("google", {
+      callbackUrl: `/quiz/${exam?.toLowerCase()}/result`,
+    })
+  }
+  className="bg-white text-black border border-gray-300 hover:bg-gray-100 w-full sm:w-auto"
+>
+  <svg
+    className="w-4 h-4 mr-2"
+    viewBox="0 0 24 24"
+  >
+    <path
+      fill="#4285F4"
+      d="M21.35 11.1H12v2.8h5.35c-.23 1.2-1.36 3.5-5.35 3.5-3.23 0-5.87-2.67-5.87-5.96s2.64-5.96 5.87-5.96c1.84 0 3.07.78 3.78 1.46l2.58-2.5C16.86 2.88 14.62 2 12 2 6.48 2 2 6.48 2 12s4.48 10 10 10c5.77 0 9.59-4.05 9.59-9.75 0-.65-.07-1.15-.24-1.65z"
+    />
+  </svg>
+  Sign in with Google
+</Button>
+
           </CardContent>
         </Card>
       )}

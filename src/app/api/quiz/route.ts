@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ExamType } from "@/lib/types";
-import { generateQuizWithAI, generateQuiz } from "@/lib/quiz-generator";
-import { getCachedQuiz, setCachedQuiz } from "@/lib/cache";
+import { generateQuizWithAI } from "@/lib/quiz-generator";
+import {
+  getCachedQuiz,
+  setCachedQuiz,
+  acquireQuizLock,
+  releaseQuizLock,
+  waitForQuiz,
+} from "@/lib/cache";
 import { getToday } from "@/lib/auth";
-
 export async function GET(req: NextRequest) {
   const exam = req.nextUrl.searchParams.get("exam") as ExamType | null;
 
@@ -13,23 +18,38 @@ export async function GET(req: NextRequest) {
 
   const today = getToday();
 
-  // 1. Check Redis cache first
-  let quiz = await getCachedQuiz(exam, today);
-  if (quiz) {
-    return NextResponse.json(quiz);
+  const cachedQuiz = await getCachedQuiz(exam, today);
+  if (cachedQuiz) {
+    return NextResponse.json(cachedQuiz);
   }
 
-  // 2. Cache miss (cron didn't run) — generate on-demand via Gemini
-  try {
-    quiz = await generateQuizWithAI(exam, today);
-    await setCachedQuiz(exam, today, quiz);
-    return NextResponse.json(quiz);
-  } catch {
-    // Gemini failed
+  const lockAcquired = await acquireQuizLock(exam, today);
+
+  if (lockAcquired) {
+    try {
+      const quiz = await generateQuizWithAI(exam, today);
+
+      await setCachedQuiz(exam, today, quiz);
+
+      return NextResponse.json(quiz);
+    } catch (error) {
+      console.error("Quiz generation failed:", error);
+
+      return NextResponse.json(
+        { error: "Quiz generation failed. Please try again shortly." },
+        { status: 500 }
+      );
+    } finally {
+      await releaseQuizLock(exam, today);
+    }
+  }
+  const waitedQuiz = await waitForQuiz(exam, today);
+  if (waitedQuiz) {
+    return NextResponse.json(waitedQuiz);
   }
 
-  // 3. Last resort — hardcoded fallback
-  quiz = generateQuiz(exam, today);
-  await setCachedQuiz(exam, today, quiz);
-  return NextResponse.json(quiz);
+  return NextResponse.json(
+    { error: "Quiz temporarily unavailable. Please retry." },
+    { status: 503 }
+  );
 }

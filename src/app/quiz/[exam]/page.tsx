@@ -11,7 +11,7 @@ import { AdSlot } from "@/components/ad-slot";
 import { ProctoredMode } from "@/components/proctored-mode";
 import { QuizLocked } from "@/components/quiz-locked";
 import { Quiz, ExamType } from "@/lib/types";
-
+import { toast } from "sonner";
 export default function QuizPage() {
   const params = useParams();
   const router = useRouter();
@@ -25,6 +25,7 @@ export default function QuizPage() {
   const [submitting, setSubmitting] = useState(false);
   const [quizStarted, setQuizStarted] = useState(false);
   const [quizLang, setQuizLang] = useState<"en" | "hi">("en");
+const [error, setError] = useState<string | null>(null);
 
   // Re-attempt check state
   const [alreadyAttempted, setAlreadyAttempted] = useState(false);
@@ -50,17 +51,36 @@ export default function QuizPage() {
   useEffect(() => { examRef.current = exam; }, [exam]);
 
   const fetchQuiz = useCallback(() => {
-    fetch(`/api/quiz?exam=${examRef.current}`)
-      .then((r) => r.json())
-      .then((data: Quiz) => {
-        setQuiz(data);
-        setAnswers(new Array(data.questions.length).fill(-1));
-        setLoading(false);
-      })
-      .catch(() => router.push("/"));
-  }, [router]);
+  setLoading(true);
+  setError(null);
 
-  // Check if already attempted today - using ref to avoid double-execution and strict mode issues
+  fetch(`/api/quiz?exam=${examRef.current}`)
+    .then(async (r) => {
+      if (!r.ok) {
+        const data = await r.json().catch(() => ({}));
+        // throw new Error(data.error || "Failed to load quiz");
+        toast.error(data.error || "Failed to load quiz");
+      }
+      return r.json();
+    })
+    .then((data: Quiz) => {
+      if (!data?.questions) {
+        toast.error("Invalid quiz data");
+      }
+
+      setQuiz(data);
+      setAnswers(new Array(data.questions.length).fill(-1));
+      setLoading(false);
+    })
+    .catch((err) => {
+     
+      setError(err.message || "Something went wrong");
+      toast.error(err.message || "Something went wrong");
+      setLoading(false);
+    });
+}, []);
+
+
   const checkedStorage = useRef(false);
   
   useEffect(() => {
@@ -72,7 +92,6 @@ export default function QuizPage() {
     if (checkedStorage.current) return;
     checkedStorage.current = true;
 
-    // Check localStorage first (instant)
     const localKey = `attempted_${exam}_${new Date().toISOString().split("T")[0]}`;
     const cached = localStorage.getItem(localKey);
     if (cached) {
@@ -85,7 +104,6 @@ export default function QuizPage() {
       return;
     }
 
-    // Check server
     fetch(`/api/attempt/check?exam=${exam}`)
       .then((r) => r.json())
       .then((data) => {
@@ -111,7 +129,6 @@ export default function QuizPage() {
       .catch(() => fetchQuiz());
   }, [exam, router, fetchQuiz]);
 
-  // Timer
   useEffect(() => {
     if (loading || !quizStarted || submitting) return;
     const timer = setInterval(() => setTimeElapsed((t) => t + 1), 1000);
@@ -163,7 +180,6 @@ export default function QuizPage() {
         return;
       }
 
-      // Build result for display
       const topicWise: Record<string, { correct: number; total: number }> = {};
       quiz.questions.forEach((q, i) => {
         if (!topicWise[q.topic]) topicWise[q.topic] = { correct: 0, total: 0 };
@@ -186,7 +202,6 @@ export default function QuizPage() {
         questions: quiz.questions,
       };
 
-      // Mark as attempted in localStorage
       const localKey = `attempted_${exam}_${quiz.date}`;
       localStorage.setItem(localKey, JSON.stringify({
         scorePercentage: data.percentage,
@@ -198,12 +213,15 @@ export default function QuizPage() {
       sessionStorage.setItem("quizResult", JSON.stringify(result));
 
       if (document.fullscreenElement) {
-        await document.exitFullscreen().catch(() => {});
+        await document.exitFullscreen().catch(() => {
+          toast.error("Failed to exit fullscreen");
+        });
       }
 
       router.push(`/quiz/${exam.toLowerCase()}/result`);
-    } catch (error) {
-      console.error("Submit failed:", error);
+    } catch
+     {
+    toast.error("Failed to submit quiz");
       setSubmitting(false);
     }
   }, [quiz, answers, timeElapsed, exam, router, submitting]);
@@ -224,6 +242,39 @@ export default function QuizPage() {
       </div>
     );
   }
+  if (error) {
+  return (
+    <div className="flex items-center justify-center min-h-[60vh] px-4">
+      <Card className="max-w-md w-full text-center border-red-200 bg-red-50">
+        <CardContent className="py-8 space-y-4">
+          <h2 className="text-xl font-semibold text-red-700">
+            Quiz Unavailable
+          </h2>
+
+          <p className="text-sm text-red-600">
+            {error}
+          </p>
+
+          <Button
+            onClick={fetchQuiz}
+            className="bg-red-600 hover:bg-red-700 text-white"
+          >
+            Retry
+          </Button>
+
+          <Button
+            variant="outline"
+            onClick={() => router.push("/")}
+            className="w-full"
+          >
+            Go Back Home
+          </Button>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
 
   if (alreadyAttempted && prevResult) {
     return (
@@ -257,7 +308,6 @@ export default function QuizPage() {
 />
 
       <div className="space-y-4 max-w-3xl mx-auto">
-        {/* Quiz header bar */}
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="text-blue-700 border-blue-300 bg-blue-50">
@@ -281,7 +331,6 @@ export default function QuizPage() {
         <Progress value={progressPercent} className="h-2" />
         <AdSlot slot="header" />
 
-        {/* Question card */}
         <Card className="border-l-4 border-l-blue-500">
           <CardHeader className="pb-3">
             <div className="flex items-start justify-between gap-2">
@@ -320,10 +369,8 @@ export default function QuizPage() {
           </CardContent>
         </Card>
 
-        {/* Fresh ad on every question — key forces remount = new impression */}
         <AdSlot slot="between" key={`q-ad-${currentQ}`} />
 
-        {/* Navigation */}
         <div className="flex items-center justify-between gap-2">
           <Button
             variant="outline"
@@ -349,7 +396,6 @@ export default function QuizPage() {
         </div>
         <Separator />
 
-        {/* Question grid navigator */}
         <div>
           <p className="text-sm font-medium text-muted-foreground mb-2">Question Navigator</p>
           <div className="flex flex-wrap gap-2">

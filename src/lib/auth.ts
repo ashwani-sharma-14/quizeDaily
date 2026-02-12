@@ -5,7 +5,7 @@ import { authOptions } from "@/lib/auth-options";
 
 const TOKEN_NAME = "daily_attempt_token";
 
-// Get or create a persistent anonymous token for tracking attempts
+
 export async function getAttemptToken(): Promise<string> {
   const cookieStore = await cookies();
   const existing = cookieStore.get(TOKEN_NAME);
@@ -16,13 +16,12 @@ export async function getAttemptToken(): Promise<string> {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
-    maxAge: 60 * 60 * 24 * 365, // 1 year
+    maxAge: 60 * 60 * 24 * 365,
     path: "/",
   });
   return token;
 }
 
-// Get logged-in user or null
 export async function getSessionUser() {
   const session = await getServerSession(authOptions);
   if (session?.user?.id) {
@@ -31,10 +30,9 @@ export async function getSessionUser() {
   return null;
 }
 
-// Get today's date in IST (YYYY-MM-DD)
+
 export function getToday(): string {
   const now = new Date();
-  // IST = UTC + 5:30
   const istOffset = 5.5 * 60 * 60 * 1000;
   const istDate = new Date(now.getTime() + istOffset);
   return istDate.toISOString().split("T")[0];

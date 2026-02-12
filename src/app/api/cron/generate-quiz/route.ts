@@ -28,6 +28,9 @@ export async function GET(req: NextRequest) {
       console.error(`Quiz generation failed for ${exam}`, error);
       results[key] = "failed";
     }
+
+    // small delay to avoid hitting RPM limit
+    await new Promise((res) => setTimeout(res, 800));
   }
 
   return NextResponse.json({
@@ -36,3 +39,4 @@ export async function GET(req: NextRequest) {
     results,
   });
 }
+
