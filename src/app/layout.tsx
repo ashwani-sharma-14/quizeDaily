@@ -6,7 +6,7 @@ import { Footer } from "@/components/footer";
 import { AdSlot } from "@/components/ad-slot";
 import { AuthProvider } from "@/components/auth-provider";
 import "./globals.css";
-import { Toaster } from "@/components/ui/sonner"
+import { Toaster } from "@/components/ui/sonner";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -21,7 +21,8 @@ export const metadata: Metadata = {
   title: "QuizDaily – Daily AI-Generated Quizzes for JEE, NEET & SSC",
   description:
     "Practice daily AI-generated quizzes for JEE, NEET, and SSC exams. Free, exam-pattern questions every day with instant results and topic-wise analysis.",
-  keywords: "JEE quiz, NEET quiz, SSC quiz, daily quiz, exam preparation, AI quiz",
+  keywords:
+    "JEE quiz, NEET quiz, SSC quiz, daily quiz, exam preparation, AI quiz",
 };
 
 export default function RootLayout({

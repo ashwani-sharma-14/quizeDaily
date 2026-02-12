@@ -5,7 +5,6 @@ import { authOptions } from "@/lib/auth-options";
 
 const TOKEN_NAME = "daily_attempt_token";
 
-
 export async function getAttemptToken(): Promise<string> {
   const cookieStore = await cookies();
   const existing = cookieStore.get(TOKEN_NAME);
@@ -25,11 +24,14 @@ export async function getAttemptToken(): Promise<string> {
 export async function getSessionUser() {
   const session = await getServerSession(authOptions);
   if (session?.user?.id) {
-    return { id: session.user.id, name: session.user.name, email: session.user.email };
+    return {
+      id: session.user.id,
+      name: session.user.name,
+      email: session.user.email,
+    };
   }
   return null;
 }
-
 
 export function getToday(): string {
   const now = new Date();

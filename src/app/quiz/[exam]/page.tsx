@@ -25,7 +25,7 @@ export default function QuizPage() {
   const [submitting, setSubmitting] = useState(false);
   const [quizStarted, setQuizStarted] = useState(false);
   const [quizLang, setQuizLang] = useState<"en" | "hi">("en");
-const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   // Re-attempt check state
   const [alreadyAttempted, setAlreadyAttempted] = useState(false);
@@ -48,41 +48,41 @@ const [error, setError] = useState<string | null>(null);
 
   // Ref for fetchQuiz to avoid hoisting issues
   const examRef = useRef(exam);
-  useEffect(() => { examRef.current = exam; }, [exam]);
+  useEffect(() => {
+    examRef.current = exam;
+  }, [exam]);
 
   const fetchQuiz = useCallback(() => {
-  setLoading(true);
-  setError(null);
+    setLoading(true);
+    setError(null);
 
-  fetch(`/api/quiz?exam=${examRef.current}`)
-    .then(async (r) => {
-      if (!r.ok) {
-        const data = await r.json().catch(() => ({}));
-        // throw new Error(data.error || "Failed to load quiz");
-        toast.error(data.error || "Failed to load quiz");
-      }
-      return r.json();
-    })
-    .then((data: Quiz) => {
-      if (!data?.questions) {
-        toast.error("Invalid quiz data");
-      }
+    fetch(`/api/quiz?exam=${examRef.current}`)
+      .then(async (r) => {
+        if (!r.ok) {
+          const data = await r.json().catch(() => ({}));
+          // throw new Error(data.error || "Failed to load quiz");
+          toast.error(data.error || "Failed to load quiz");
+        }
+        return r.json();
+      })
+      .then((data: Quiz) => {
+        if (!data?.questions) {
+          toast.error("Invalid quiz data");
+        }
 
-      setQuiz(data);
-      setAnswers(new Array(data.questions.length).fill(-1));
-      setLoading(false);
-    })
-    .catch((err) => {
-     
-      setError(err.message || "Something went wrong");
-      toast.error(err.message || "Something went wrong");
-      setLoading(false);
-    });
-}, []);
-
+        setQuiz(data);
+        setAnswers(new Array(data.questions.length).fill(-1));
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err.message || "Something went wrong");
+        toast.error(err.message || "Something went wrong");
+        setLoading(false);
+      });
+  }, []);
 
   const checkedStorage = useRef(false);
-  
+
   useEffect(() => {
     if (!exam || !["JEE", "NEET", "SSC"].includes(exam)) {
       router.push("/");
@@ -115,12 +115,15 @@ const [error, setError] = useState<string | null>(null);
             totalQuestions: data.totalQuestions,
             timeTakenSeconds: data.timeTakenSeconds,
           });
-          localStorage.setItem(localKey, JSON.stringify({
-            scorePercentage: data.scorePercentage,
-            correctCount: data.correctCount,
-            totalQuestions: data.totalQuestions,
-            timeTakenSeconds: data.timeTakenSeconds,
-          }));
+          localStorage.setItem(
+            localKey,
+            JSON.stringify({
+              scorePercentage: data.scorePercentage,
+              correctCount: data.correctCount,
+              totalQuestions: data.totalQuestions,
+              timeTakenSeconds: data.timeTakenSeconds,
+            }),
+          );
           setLoading(false);
         } else {
           fetchQuiz();
@@ -144,7 +147,7 @@ const [error, setError] = useState<string | null>(null);
         return newAnswers;
       });
     },
-    [currentQ, submitting]
+    [currentQ, submitting],
   );
 
   const handleSubmit = useCallback(async () => {
@@ -176,7 +179,7 @@ const [error, setError] = useState<string | null>(null);
           correctCount: 0,
           totalQuestions: quiz.questions.length,
           timeTakenSeconds: timeElapsed,
-          });
+        });
         return;
       }
 
@@ -203,12 +206,15 @@ const [error, setError] = useState<string | null>(null);
       };
 
       const localKey = `attempted_${exam}_${quiz.date}`;
-      localStorage.setItem(localKey, JSON.stringify({
-        scorePercentage: data.percentage,
-        correctCount: data.correct,
-        totalQuestions: data.total,
-        timeTakenSeconds: timeElapsed,
-      }));
+      localStorage.setItem(
+        localKey,
+        JSON.stringify({
+          scorePercentage: data.percentage,
+          correctCount: data.correct,
+          totalQuestions: data.total,
+          timeTakenSeconds: timeElapsed,
+        }),
+      );
 
       sessionStorage.setItem("quizResult", JSON.stringify(result));
 
@@ -219,9 +225,8 @@ const [error, setError] = useState<string | null>(null);
       }
 
       router.push(`/quiz/${exam.toLowerCase()}/result`);
-    } catch
-     {
-    toast.error("Failed to submit quiz");
+    } catch {
+      toast.error("Failed to submit quiz");
       setSubmitting(false);
     }
   }, [quiz, answers, timeElapsed, exam, router, submitting]);
@@ -243,38 +248,35 @@ const [error, setError] = useState<string | null>(null);
     );
   }
   if (error) {
-  return (
-    <div className="flex items-center justify-center min-h-[60vh] px-4">
-      <Card className="max-w-md w-full text-center border-red-200 bg-red-50">
-        <CardContent className="py-8 space-y-4">
-          <h2 className="text-xl font-semibold text-red-700">
-            Quiz Unavailable
-          </h2>
+    return (
+      <div className="flex items-center justify-center min-h-[60vh] px-4">
+        <Card className="max-w-md w-full text-center border-red-200 bg-red-50">
+          <CardContent className="py-8 space-y-4">
+            <h2 className="text-xl font-semibold text-red-700">
+              Quiz Unavailable
+            </h2>
 
-          <p className="text-sm text-red-600">
-            {error}
-          </p>
+            <p className="text-sm text-red-600">{error}</p>
 
-          <Button
-            onClick={fetchQuiz}
-            className="bg-red-600 hover:bg-red-700 text-white"
-          >
-            Retry
-          </Button>
+            <Button
+              onClick={fetchQuiz}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              Retry
+            </Button>
 
-          <Button
-            variant="outline"
-            onClick={() => router.push("/")}
-            className="w-full"
-          >
-            Go Back Home
-          </Button>
-        </CardContent>
-      </Card>
-    </div>
-  );
-}
-
+            <Button
+              variant="outline"
+              onClick={() => router.push("/")}
+              className="w-full"
+            >
+              Go Back Home
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   if (alreadyAttempted && prevResult) {
     return (
@@ -296,25 +298,31 @@ const [error, setError] = useState<string | null>(null);
 
   return (
     <>
-   <ProctoredMode
-  enabled={true}
-  onAutoSubmit={handleSubmit}
-  exam={exam}
-  questionCount={quiz.questions.length}
-  onLanguageChange={(lang) => {
-    setQuizLang(lang);
-    setQuizStarted(true);
-  }}
-/>
+      <ProctoredMode
+        enabled={true}
+        onAutoSubmit={handleSubmit}
+        exam={exam}
+        questionCount={quiz.questions.length}
+        onLanguageChange={(lang) => {
+          setQuizLang(lang);
+          setQuizStarted(true);
+        }}
+      />
 
       <div className="space-y-4 max-w-3xl mx-auto">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="text-blue-700 border-blue-300 bg-blue-50">
+            <Badge
+              variant="outline"
+              className="text-blue-700 border-blue-300 bg-blue-50"
+            >
               {exam}
             </Badge>
             <Badge variant="secondary">{quiz.date}</Badge>
-            <Badge variant="outline" className="text-emerald-700 border-emerald-300 bg-emerald-50 text-xs">
+            <Badge
+              variant="outline"
+              className="text-emerald-700 border-emerald-300 bg-emerald-50 text-xs"
+            >
               🛡️ Proctored
             </Badge>
           </div>
@@ -336,7 +344,9 @@ const [error, setError] = useState<string | null>(null);
             <div className="flex items-start justify-between gap-2">
               <CardTitle className="text-base font-semibold leading-relaxed">
                 <span className="text-blue-600 mr-2">Q{currentQ + 1}.</span>
-                {quizLang === "hi" && question.questionHi ? question.questionHi : question.question}
+                {quizLang === "hi" && question.questionHi
+                  ? question.questionHi
+                  : question.question}
               </CardTitle>
               <Badge variant="outline" className="shrink-0 text-xs">
                 {question.topic}
@@ -344,7 +354,10 @@ const [error, setError] = useState<string | null>(null);
             </div>
           </CardHeader>
           <CardContent className="space-y-2">
-            {(quizLang === "hi" && question.optionsHi ? question.optionsHi : question.options).map((option, idx) => {
+            {(quizLang === "hi" && question.optionsHi
+              ? question.optionsHi
+              : question.options
+            ).map((option, idx) => {
               const isSelected = answers[currentQ] === idx;
               return (
                 <button
@@ -357,9 +370,13 @@ const [error, setError] = useState<string | null>(null);
                       : "border-border hover:border-blue-300 hover:bg-slate-50"
                   } ${submitting ? "opacity-50 cursor-not-allowed" : ""}`}
                 >
-                  <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs mr-3 ${
-                    isSelected ? "bg-blue-600 text-white" : "bg-muted text-muted-foreground"
-                  }`}>
+                  <span
+                    className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs mr-3 ${
+                      isSelected
+                        ? "bg-blue-600 text-white"
+                        : "bg-muted text-muted-foreground"
+                    }`}
+                  >
                     {String.fromCharCode(65 + idx)}
                   </span>
                   {option}
@@ -397,7 +414,9 @@ const [error, setError] = useState<string | null>(null);
         <Separator />
 
         <div>
-          <p className="text-sm font-medium text-muted-foreground mb-2">Question Navigator</p>
+          <p className="text-sm font-medium text-muted-foreground mb-2">
+            Question Navigator
+          </p>
           <div className="flex flex-wrap gap-2">
             {quiz.questions.map((_, i) => (
               <button
@@ -407,8 +426,8 @@ const [error, setError] = useState<string | null>(null);
                   i === currentQ
                     ? "bg-blue-600 text-white"
                     : answers[i] !== -1
-                    ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                    : "bg-muted text-muted-foreground hover:bg-muted/80"
+                      ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                      : "bg-muted text-muted-foreground hover:bg-muted/80"
                 }`}
               >
                 {i + 1}

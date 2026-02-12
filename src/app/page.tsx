@@ -1,5 +1,11 @@
 import Link from "next/link";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -58,8 +64,13 @@ export default function HomePage() {
     <div className="space-y-8">
       {/* Hero section */}
       <section className="text-center py-8 md:py-12">
-        <Badge variant="secondary" className="mb-4 text-sm font-medium px-4 py-1">
-          {isWeekend ? "🔥 Weekend Full Mock Test" : `📅 ${dayName}'s Daily Quiz`}
+        <Badge
+          variant="secondary"
+          className="mb-4 text-sm font-medium px-4 py-1"
+        >
+          {isWeekend
+            ? "🔥 Weekend Full Mock Test"
+            : `📅 ${dayName}'s Daily Quiz`}
         </Badge>
         <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground leading-tight">
           Daily AI-Generated Quizzes
@@ -99,12 +110,18 @@ export default function HomePage() {
                 <CardContent>
                   <div className="flex gap-2 flex-wrap mb-4">
                     {exam.subjects.map((s) => (
-                      <Badge key={s} variant="outline" className={exam.textColor}>
+                      <Badge
+                        key={s}
+                        variant="outline"
+                        className={exam.textColor}
+                      >
                         {s}
                       </Badge>
                     ))}
                   </div>
-                  <Button className={`w-full ${exam.color} text-white hover:opacity-90`}>
+                  <Button
+                    className={`w-full ${exam.color} text-white hover:opacity-90`}
+                  >
                     {isWeekend ? "Start Mock Test" : "Start Today's Quiz"} →
                   </Button>
                 </CardContent>
@@ -125,16 +142,37 @@ export default function HomePage() {
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { icon: "🤖", title: "AI Generated", desc: "Fresh questions daily using AI" },
-            { icon: "📱", title: "Mobile Friendly", desc: "Practice anywhere, anytime" },
-            { icon: "📊", title: "Topic Analysis", desc: "Know your strong & weak areas" },
-            { icon: "🆓", title: "100% Free", desc: "No signup needed to practice" },
+            {
+              icon: "🤖",
+              title: "AI Generated",
+              desc: "Fresh questions daily using AI",
+            },
+            {
+              icon: "📱",
+              title: "Mobile Friendly",
+              desc: "Practice anywhere, anytime",
+            },
+            {
+              icon: "📊",
+              title: "Topic Analysis",
+              desc: "Know your strong & weak areas",
+            },
+            {
+              icon: "🆓",
+              title: "100% Free",
+              desc: "No signup needed to practice",
+            },
           ].map((item) => (
-            <Card key={item.title} className="text-center border-none shadow-none bg-white">
+            <Card
+              key={item.title}
+              className="text-center border-none shadow-none bg-white"
+            >
               <CardContent className="pt-6">
                 <span className="text-3xl">{item.icon}</span>
                 <h3 className="font-semibold mt-2">{item.title}</h3>
-                <p className="text-sm text-muted-foreground mt-1">{item.desc}</p>
+                <p className="text-sm text-muted-foreground mt-1">
+                  {item.desc}
+                </p>
               </CardContent>
             </Card>
           ))}

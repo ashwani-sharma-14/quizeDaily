@@ -26,14 +26,19 @@ export async function GET() {
 
     const totalAttempts = attempts.length;
     const scores = attempts.map((a) => a.scorePercentage);
-    const avgScore = Math.round(scores.reduce((a, b) => a + b, 0) / totalAttempts);
+    const avgScore = Math.round(
+      scores.reduce((a, b) => a + b, 0) / totalAttempts,
+    );
     const bestScore = Math.max(...scores);
     const avgTime = Math.round(
-      attempts.reduce((a, b) => a + b.timeTakenSeconds, 0) / totalAttempts
+      attempts.reduce((a, b) => a + b.timeTakenSeconds, 0) / totalAttempts,
     );
     const totalCorrect = attempts.reduce((a, b) => a + b.correctCount, 0);
     const totalQuestions = attempts.reduce((a, b) => a + b.totalQuestions, 0);
-    const accuracy = totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) : 0;
+    const accuracy =
+      totalQuestions > 0
+        ? Math.round((totalCorrect / totalQuestions) * 100)
+        : 0;
 
     // Last 7 days performance
     const last7 = attempts.slice(0, 7).map((a) => ({
@@ -44,17 +49,25 @@ export async function GET() {
     }));
 
     // Exam-wise stats
-    const examStats: Record<string, { attempts: number; avgScore: number; bestScore: number }> = {};
+    const examStats: Record<
+      string,
+      { attempts: number; avgScore: number; bestScore: number }
+    > = {};
     for (const a of attempts) {
       if (!examStats[a.exam]) {
         examStats[a.exam] = { attempts: 0, avgScore: 0, bestScore: 0 };
       }
       examStats[a.exam].attempts++;
       examStats[a.exam].avgScore += a.scorePercentage;
-      examStats[a.exam].bestScore = Math.max(examStats[a.exam].bestScore, a.scorePercentage);
+      examStats[a.exam].bestScore = Math.max(
+        examStats[a.exam].bestScore,
+        a.scorePercentage,
+      );
     }
     for (const key of Object.keys(examStats)) {
-      examStats[key].avgScore = Math.round(examStats[key].avgScore / examStats[key].attempts);
+      examStats[key].avgScore = Math.round(
+        examStats[key].avgScore / examStats[key].attempts,
+      );
     }
 
     const totalWrong = attempts.reduce((a, b) => a + b.wrongCount, 0);
@@ -69,7 +82,11 @@ export async function GET() {
       accuracy,
       last7,
       examStats,
-      breakdown: { correct: totalCorrect, wrong: totalWrong, skipped: totalSkipped },
+      breakdown: {
+        correct: totalCorrect,
+        wrong: totalWrong,
+        skipped: totalSkipped,
+      },
     });
   } catch (error) {
     console.error("Dashboard error:", error);

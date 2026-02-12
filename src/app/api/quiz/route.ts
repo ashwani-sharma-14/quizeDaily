@@ -37,7 +37,7 @@ export async function GET(req: NextRequest) {
 
       return NextResponse.json(
         { error: "Quiz generation failed. Please try again shortly." },
-        { status: 500 }
+        { status: 500 },
       );
     } finally {
       await releaseQuizLock(exam, today);
@@ -50,6 +50,6 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json(
     { error: "Quiz temporarily unavailable. Please retry." },
-    { status: 503 }
+    { status: 503 },
   );
 }

@@ -73,8 +73,7 @@ export default function ExamAnalyticsPage() {
     count,
   }));
 
-  const formatTime = (s: number) =>
-    `${Math.floor(s / 60)}m ${s % 60}s`;
+  const formatTime = (s: number) => `${Math.floor(s / 60)}m ${s % 60}s`;
 
   return (
     <div className="space-y-6 max-w-3xl mx-auto">
@@ -103,13 +102,17 @@ export default function ExamAnalyticsPage() {
         <Card>
           <CardContent className="pt-4 text-center">
             <p className="text-sm text-muted-foreground">Attempts Today</p>
-            <p className="text-3xl font-bold text-blue-600">{data.totalToday}</p>
+            <p className="text-3xl font-bold text-blue-600">
+              {data.totalToday}
+            </p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-4 text-center">
             <p className="text-sm text-muted-foreground">Avg Score</p>
-            <p className="text-3xl font-bold text-emerald-600">{data.avgScore}%</p>
+            <p className="text-3xl font-bold text-emerald-600">
+              {data.avgScore}%
+            </p>
           </CardContent>
         </Card>
         <Card>
@@ -137,11 +140,17 @@ export default function ExamAnalyticsPage() {
                   <YAxis fontSize={12} allowDecimals={false} />
                   <Tooltip
                     contentStyle={{ borderRadius: "8px", fontSize: "13px" }}
-                    formatter={(value: number | undefined) => [`${value ?? 0} users`, "Count"]}
+                    formatter={(value: number | undefined) => [
+                      `${value ?? 0} users`,
+                      "Count",
+                    ]}
                   />
                   <Bar dataKey="count" radius={[6, 6, 0, 0]}>
                     {distData.map((_, idx) => (
-                      <Cell key={idx} fill={DIST_COLORS[idx % DIST_COLORS.length]} />
+                      <Cell
+                        key={idx}
+                        fill={DIST_COLORS[idx % DIST_COLORS.length]}
+                      />
                     ))}
                   </Bar>
                 </BarChart>
@@ -156,7 +165,9 @@ export default function ExamAnalyticsPage() {
                       : 0;
                   return (
                     <div key={d.range} className="flex items-center gap-2">
-                      <span className="text-sm w-16 font-medium">{d.range}%</span>
+                      <span className="text-sm w-16 font-medium">
+                        {d.range}%
+                      </span>
                       <Progress
                         value={pct}
                         className="flex-1 h-2"

@@ -7,7 +7,7 @@ import { Quiz, ExamType, Question } from "./types";
 
 export async function generateQuizWithAI(
   exam: ExamType,
-  date: string
+  date: string,
 ): Promise<Quiz> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY not set");
@@ -73,9 +73,11 @@ GENERAL RULES:
 - Distribute correctIndex evenly.
 
 SUBJECT DISTRIBUTION:
-${isWeekend
-  ? "Distribute evenly across all subjects."
-  : "Focus on one main subject but include 20% cross-topic integration."}
+${
+  isWeekend
+    ? "Distribute evenly across all subjects."
+    : "Focus on one main subject but include 20% cross-topic integration."
+}
 
 LANGUAGE REQUIREMENT:
 - Generate BOTH English and Hindi simultaneously.

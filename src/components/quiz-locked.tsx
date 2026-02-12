@@ -16,7 +16,13 @@ interface QuizLockedProps {
   timeTakenSeconds?: number;
 }
 
-export function QuizLocked({ exam, scorePercentage, correctCount, totalQuestions, timeTakenSeconds }: QuizLockedProps) {
+export function QuizLocked({
+  exam,
+  scorePercentage,
+  correctCount,
+  totalQuestions,
+  timeTakenSeconds,
+}: QuizLockedProps) {
   const [countdown, setCountdown] = useState("");
 
   useEffect(() => {
@@ -46,11 +52,14 @@ export function QuizLocked({ exam, scorePercentage, correctCount, totalQuestions
         </CardHeader>
         <CardContent className="text-center space-y-4">
           <p className="text-muted-foreground">
-            You have already attempted today&apos;s <strong>{exam}</strong> quiz.
+            You have already attempted today&apos;s <strong>{exam}</strong>{" "}
+            quiz.
           </p>
 
           <div className="bg-slate-50 rounded-lg p-4 space-y-2">
-            <div className="text-3xl font-bold text-blue-600">{scorePercentage}%</div>
+            <div className="text-3xl font-bold text-blue-600">
+              {scorePercentage}%
+            </div>
             {correctCount !== undefined && totalQuestions !== undefined && (
               <p className="text-sm text-muted-foreground">
                 {correctCount}/{totalQuestions} correct
@@ -66,8 +75,12 @@ export function QuizLocked({ exam, scorePercentage, correctCount, totalQuestions
           <Separator />
 
           <div>
-            <p className="text-sm font-medium text-muted-foreground mb-1">Next quiz in</p>
-            <p className="text-2xl font-bold font-mono text-foreground">{countdown}</p>
+            <p className="text-sm font-medium text-muted-foreground mb-1">
+              Next quiz in
+            </p>
+            <p className="text-2xl font-bold font-mono text-foreground">
+              {countdown}
+            </p>
           </div>
 
           <div className="flex flex-col gap-2 pt-2">

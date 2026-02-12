@@ -38,15 +38,20 @@ export async function POST(req: NextRequest) {
       },
     });
     if (existing) {
-      return NextResponse.json({
-        error: "Already attempted",
-        attemptId: existing.id,
-        scorePercentage: existing.scorePercentage,
-      }, { status: 409 });
+      return NextResponse.json(
+        {
+          error: "Already attempted",
+          attemptId: existing.id,
+          scorePercentage: existing.scorePercentage,
+        },
+        { status: 409 },
+      );
     }
 
     // Calculate results
-    let correct = 0, wrong = 0, skipped = 0;
+    let correct = 0,
+      wrong = 0,
+      skipped = 0;
     const answerRecords: Array<{
       questionIndex: number;
       selectedIndex: number;

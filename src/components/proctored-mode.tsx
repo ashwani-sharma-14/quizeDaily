@@ -44,7 +44,8 @@ export function ProctoredMode({
   const isFullscreen = () => {
     return !!(
       document.fullscreenElement ||
-      (document as Document & { webkitFullscreenElement?: Element }).webkitFullscreenElement
+      (document as Document & { webkitFullscreenElement?: Element })
+        .webkitFullscreenElement
     );
   };
 
@@ -57,7 +58,7 @@ export function ProctoredMode({
         await document.documentElement.requestFullscreen();
       }
 
-      // 2. Set the Ref to TRUE immediately. 
+      // 2. Set the Ref to TRUE immediately.
       // This ensures event listeners will catch violations even if React is slow to re-render.
       activeRef.current = true;
 
@@ -67,7 +68,6 @@ export function ProctoredMode({
 
       // 4. Update UI State
       setShowPrompt(false);
-      
     } catch (err) {
       console.error("Fullscreen failed or was denied:", err);
       // Optional: Show an error toast here
@@ -99,7 +99,7 @@ export function ProctoredMode({
 
     if (count > MAX_WARNINGS) {
       // Disable the check to prevent infinite loops during submit
-      activeRef.current = false; 
+      activeRef.current = false;
       autoSubmitRef.current();
       exitFullscreen();
       return;
@@ -213,88 +213,81 @@ export function ProctoredMode({
   // ─────────────────────────────────────────────
   if (showPrompt) {
     return (
-     <div className="fixed inset-0 z-50 bg-linear-to-br from-blue-100 via-purple-100 to-red-100 flex items-center justify-center p-3">
-  
-  <Card className="w-full max-w-2xl h-full max-h-[95vh] flex flex-col shadow-2xl border-2 border-red-400 rounded-2xl overflow-hidden">
-    
-    {/* Scrollable Content Area */}
-    <CardContent className="flex-1 overflow-y-auto pt-6 px-5 space-y-5 text-center">
+      <div className="fixed inset-0 z-50 bg-linear-to-br from-blue-100 via-purple-100 to-red-100 flex items-center justify-center p-3">
+        <Card className="w-full max-w-2xl h-full max-h-[95vh] flex flex-col shadow-2xl border-2 border-red-400 rounded-2xl overflow-hidden">
+          {/* Scrollable Content Area */}
+          <CardContent className="flex-1 overflow-y-auto pt-6 px-5 space-y-5 text-center">
+            <ShieldAlert className="w-14 h-14 mx-auto text-red-600 animate-pulse" />
 
-      <ShieldAlert className="w-14 h-14 mx-auto text-red-600 animate-pulse" />
+            <h2 className="text-2xl md:text-3xl font-bold text-red-700">
+              Strict Proctored Mode
+            </h2>
 
-      <h2 className="text-2xl md:text-3xl font-bold text-red-700">
-        Strict Proctored Mode
-      </h2>
+            <Badge className="bg-purple-600 text-white text-xs md:text-sm px-3 py-1">
+              {exam} • {questionCount} Questions
+            </Badge>
 
-      <Badge className="bg-purple-600 text-white text-xs md:text-sm px-3 py-1">
-        {exam} • {questionCount} Questions
-      </Badge>
+            <div className="grid gap-4 text-sm text-left mt-2">
+              <div className="bg-red-50 p-4 rounded-lg border border-red-200">
+                <h3 className="font-bold text-red-700 mb-2">English Rules</h3>
+                <ul className="space-y-1 text-xs md:text-sm">
+                  <li>• Fullscreen is mandatory</li>
+                  <li>• Tab switching is forbidden</li>
+                  <li>• Keyboard & shortcuts disabled</li>
+                  <li>• 3 warnings allowed</li>
+                  <li>• 4th violation auto-submits</li>
+                </ul>
+              </div>
 
-      <div className="grid gap-4 text-sm text-left mt-2">
-        
-        <div className="bg-red-50 p-4 rounded-lg border border-red-200">
-          <h3 className="font-bold text-red-700 mb-2">English Rules</h3>
-          <ul className="space-y-1 text-xs md:text-sm">
-            <li>• Fullscreen is mandatory</li>
-            <li>• Tab switching is forbidden</li>
-            <li>• Keyboard & shortcuts disabled</li>
-            <li>• 3 warnings allowed</li>
-            <li>• 4th violation auto-submits</li>
-          </ul>
-        </div>
+              <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                <h3 className="font-bold text-blue-700 mb-2">हिंदी नियम</h3>
+                <ul className="space-y-1 text-xs md:text-sm">
+                  <li>• फुलस्क्रीन अनिवार्य है</li>
+                  <li>• टैब बदलना मना है</li>
+                  <li>• कीबोर्ड व शॉर्टकट बंद हैं</li>
+                  <li>• 3 चेतावनी मिलेंगी</li>
+                  <li>• चौथी बार परीक्षा स्वतः जमा होगी</li>
+                </ul>
+              </div>
+            </div>
 
-        <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
-          <h3 className="font-bold text-blue-700 mb-2">हिंदी नियम</h3>
-          <ul className="space-y-1 text-xs md:text-sm">
-            <li>• फुलस्क्रीन अनिवार्य है</li>
-            <li>• टैब बदलना मना है</li>
-            <li>• कीबोर्ड व शॉर्टकट बंद हैं</li>
-            <li>• 3 चेतावनी मिलेंगी</li>
-            <li>• चौथी बार परीक्षा स्वतः जमा होगी</li>
-          </ul>
-        </div>
+            <div className="space-y-3 mt-4">
+              <div className="flex items-center justify-center gap-2 text-base font-medium">
+                <Globe className="w-5 h-5" />
+                Select Language / भाषा चुनें
+              </div>
 
+              <div className="grid grid-cols-2 gap-3">
+                <Button
+                  variant={selectedLang === "en" ? "default" : "outline"}
+                  onClick={() => setSelectedLang("en")}
+                  className="h-11 text-sm md:text-base"
+                >
+                  English
+                </Button>
+                <Button
+                  variant={selectedLang === "hi" ? "default" : "outline"}
+                  onClick={() => setSelectedLang("hi")}
+                  className="h-11 text-sm md:text-base"
+                >
+                  हिन्दी
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+
+          {/* Sticky Bottom Button (Always Visible) */}
+          <div className="p-4 border-t bg-white">
+            <Button
+              disabled={!selectedLang}
+              onClick={requestFullscreen}
+              className="w-full h-12 text-base bg-red-600 hover:bg-red-700 text-white font-bold"
+            >
+              Start Exam
+            </Button>
+          </div>
+        </Card>
       </div>
-
-      <div className="space-y-3 mt-4">
-        <div className="flex items-center justify-center gap-2 text-base font-medium">
-          <Globe className="w-5 h-5" />
-          Select Language / भाषा चुनें
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <Button
-            variant={selectedLang === "en" ? "default" : "outline"}
-            onClick={() => setSelectedLang("en")}
-            className="h-11 text-sm md:text-base"
-          >
-            English
-          </Button>
-          <Button
-            variant={selectedLang === "hi" ? "default" : "outline"}
-            onClick={() => setSelectedLang("hi")}
-            className="h-11 text-sm md:text-base"
-          >
-            हिन्दी
-          </Button>
-        </div>
-      </div>
-    </CardContent>
-
-    {/* Sticky Bottom Button (Always Visible) */}
-    <div className="p-4 border-t bg-white">
-      <Button
-        disabled={!selectedLang}
-        onClick={requestFullscreen}
-        className="w-full h-12 text-base bg-red-600 hover:bg-red-700 text-white font-bold"
-      >
-        Start Exam
-      </Button>
-    </div>
-
-  </Card>
-</div>
-
     );
   }
 
@@ -310,7 +303,10 @@ export function ProctoredMode({
         </Badge>
 
         {violations > 0 && violations <= MAX_WARNINGS && (
-          <Badge variant="outline" className="bg-yellow-100 text-yellow-800 border-yellow-500 font-bold">
+          <Badge
+            variant="outline"
+            className="bg-yellow-100 text-yellow-800 border-yellow-500 font-bold"
+          >
             Warning {violations} / {MAX_WARNINGS}
           </Badge>
         )}

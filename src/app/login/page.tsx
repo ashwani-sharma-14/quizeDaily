@@ -14,7 +14,8 @@ export default function LoginPage() {
           </div>
           <CardTitle className="text-2xl">Sign in to QuizDaily</CardTitle>
           <p className="text-sm text-muted-foreground mt-2">
-            Track your scores, compete on leaderboards, and see your progress over time.
+            Track your scores, compete on leaderboards, and see your progress
+            over time.
           </p>
         </CardHeader>
         <CardContent className="space-y-4">

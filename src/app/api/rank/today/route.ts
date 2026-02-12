@@ -52,9 +52,10 @@ export async function GET(req: NextRequest) {
     });
 
     const rank = betterCount + 1;
-    const percentile = totalParticipants > 0
-      ? Math.round(((totalParticipants - rank) / totalParticipants) * 100)
-      : 0;
+    const percentile =
+      totalParticipants > 0
+        ? Math.round(((totalParticipants - rank) / totalParticipants) * 100)
+        : 0;
 
     return NextResponse.json({
       totalParticipants,

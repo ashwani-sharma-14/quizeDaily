@@ -52,7 +52,7 @@ export function AdSlot({ slot, className = "" }: AdSlotProps) {
     if (adRef.current) {
       const { width, height } = adRef.current.getBoundingClientRect();
       if (width === 0 && height === 0) {
-        console.log("Ad slot is not visible")
+        console.log("Ad slot is not visible");
         return;
       }
     }

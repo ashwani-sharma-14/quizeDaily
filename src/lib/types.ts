@@ -3,11 +3,11 @@
 // ─────────────────────────────────────────────
 
 export interface Question {
-  question: string;          // English
-  questionHi: string;        // Hindi (mandatory now)
-  options: string[];         // English options (4)
-  optionsHi: string[];       // Hindi options (4)
-  correctIndex: number;      // 0–3
+  question: string; // English
+  questionHi: string; // Hindi (mandatory now)
+  options: string[]; // English options (4)
+  optionsHi: string[]; // Hindi options (4)
+  correctIndex: number; // 0–3
   topic: string;
   difficulty?: "Moderate" | "Difficult" | "Very Difficult";
 }
@@ -17,9 +17,9 @@ export interface Question {
 // ─────────────────────────────────────────────
 
 export interface QuizMeta {
-  durationMinutes: number;   // 45 or 90
-  totalQuestions: number;    // 25 or 75
-  negativeMarking?: number;  // optional future feature
+  durationMinutes: number; // 45 or 90
+  totalQuestions: number; // 25 or 75
+  negativeMarking?: number; // optional future feature
   createdAt: string;
 }
 

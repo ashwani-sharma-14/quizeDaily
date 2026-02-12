@@ -33,7 +33,7 @@ function getSecondsUntilEndOfDay(): number {
 
 export async function getCachedQuiz(
   exam: string,
-  date: string
+  date: string,
 ): Promise<Quiz | null> {
   const key = cacheKey(exam, date);
   const redis = getRedis();
@@ -58,7 +58,7 @@ export async function getCachedQuiz(
 export async function setCachedQuiz(
   exam: string,
   date: string,
-  quiz: Quiz
+  quiz: Quiz,
 ): Promise<void> {
   const key = cacheKey(exam, date);
   const ttl = getSecondsUntilEndOfDay();
@@ -79,10 +79,10 @@ export async function setCachedQuiz(
 
 export async function acquireQuizLock(
   exam: string,
-  date: string
+  date: string,
 ): Promise<boolean> {
   const redis = getRedis();
-  if (!redis) return true; 
+  if (!redis) return true;
 
   const key = lockKey(exam, date);
 
@@ -100,7 +100,7 @@ export async function acquireQuizLock(
 
 export async function releaseQuizLock(
   exam: string,
-  date: string
+  date: string,
 ): Promise<void> {
   const redis = getRedis();
   if (!redis) return;
@@ -112,11 +112,10 @@ export async function releaseQuizLock(
   } catch {}
 }
 
-
 export async function waitForQuiz(
   exam: string,
   date: string,
-  timeoutMs = 15000
+  timeoutMs = 15000,
 ): Promise<Quiz | null> {
   const start = Date.now();
 

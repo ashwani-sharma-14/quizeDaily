@@ -33,7 +33,10 @@ interface DashboardData {
   avgTime: number;
   accuracy: number;
   last7: Array<{ date: string; exam: string; score: number; time: number }>;
-  examStats: Record<string, { attempts: number; avgScore: number; bestScore: number }>;
+  examStats: Record<
+    string,
+    { attempts: number; avgScore: number; bestScore: number }
+  >;
   breakdown: { correct: number; wrong: number; skipped: number };
 }
 
@@ -63,7 +66,8 @@ export default function DashboardPage() {
         <div className="text-5xl">🔒</div>
         <h1 className="text-2xl font-bold">Sign in to View Dashboard</h1>
         <p className="text-muted-foreground">
-          Track your scores, view analytics, and compete on leaderboards by signing in.
+          Track your scores, view analytics, and compete on leaderboards by
+          signing in.
         </p>
         <Button
           className="bg-blue-600 hover:bg-blue-700 text-white px-8"
@@ -142,13 +146,17 @@ export default function DashboardPage() {
         <Card>
           <CardContent className="pt-4 text-center">
             <p className="text-sm text-muted-foreground">Best Score</p>
-            <p className="text-3xl font-bold text-emerald-600">{data.bestScore}%</p>
+            <p className="text-3xl font-bold text-emerald-600">
+              {data.bestScore}%
+            </p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="pt-4 text-center">
             <p className="text-sm text-muted-foreground">Accuracy</p>
-            <p className="text-3xl font-bold text-purple-600">{data.accuracy}%</p>
+            <p className="text-3xl font-bold text-purple-600">
+              {data.accuracy}%
+            </p>
           </CardContent>
         </Card>
         <Card>
@@ -212,8 +220,18 @@ export default function DashboardPage() {
                     contentStyle={{ borderRadius: "8px", fontSize: "13px" }}
                   />
                   <Legend />
-                  <Bar dataKey="avgScore" name="Avg" fill="#2563eb" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="bestScore" name="Best" fill="#10b981" radius={[4, 4, 0, 0]} />
+                  <Bar
+                    dataKey="avgScore"
+                    name="Avg"
+                    fill="#2563eb"
+                    radius={[4, 4, 0, 0]}
+                  />
+                  <Bar
+                    dataKey="bestScore"
+                    name="Best"
+                    fill="#10b981"
+                    radius={[4, 4, 0, 0]}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
@@ -244,7 +262,10 @@ export default function DashboardPage() {
                     label={({ name, value }) => `${name}: ${value}`}
                   >
                     {pieData.map((_, idx) => (
-                      <Cell key={idx} fill={PIE_COLORS[idx % PIE_COLORS.length]} />
+                      <Cell
+                        key={idx}
+                        fill={PIE_COLORS[idx % PIE_COLORS.length]}
+                      />
                     ))}
                   </Pie>
                   <Tooltip />
@@ -272,7 +293,8 @@ export default function DashboardPage() {
                   <div className="flex items-center gap-2">
                     <Badge variant="outline">{exam}</Badge>
                     <span className="text-sm text-muted-foreground">
-                      {stats.attempts} {stats.attempts === 1 ? "attempt" : "attempts"}
+                      {stats.attempts}{" "}
+                      {stats.attempts === 1 ? "attempt" : "attempts"}
                     </span>
                   </div>
                   <span className="text-sm font-medium">

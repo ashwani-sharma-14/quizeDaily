@@ -4,7 +4,7 @@ import { getAttemptToken, getSessionUser, getToday } from "@/lib/auth";
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: Promise<{ exam: string }> }
+  { params }: { params: Promise<{ exam: string }> },
 ) {
   try {
     const { exam: examParam } = await params;
@@ -23,15 +23,29 @@ export async function GET(
     });
 
     const totalToday = todayAttempts.length;
-    const avgScore = totalToday > 0
-      ? Math.round(todayAttempts.reduce((a, b) => a + b.scorePercentage, 0) / totalToday)
-      : 0;
-    const avgTime = totalToday > 0
-      ? Math.round(todayAttempts.reduce((a, b) => a + b.timeTakenSeconds, 0) / totalToday)
-      : 0;
+    const avgScore =
+      totalToday > 0
+        ? Math.round(
+            todayAttempts.reduce((a, b) => a + b.scorePercentage, 0) /
+              totalToday,
+          )
+        : 0;
+    const avgTime =
+      totalToday > 0
+        ? Math.round(
+            todayAttempts.reduce((a, b) => a + b.timeTakenSeconds, 0) /
+              totalToday,
+          )
+        : 0;
 
     // Score distribution
-    const distribution = { "0-20": 0, "20-40": 0, "40-60": 0, "60-80": 0, "80-100": 0 };
+    const distribution = {
+      "0-20": 0,
+      "20-40": 0,
+      "40-60": 0,
+      "60-80": 0,
+      "80-100": 0,
+    };
     for (const a of todayAttempts) {
       const s = a.scorePercentage;
       if (s <= 20) distribution["0-20"]++;
@@ -57,9 +71,11 @@ export async function GET(
         (a) =>
           a.scorePercentage > myAttempt.scorePercentage ||
           (a.scorePercentage === myAttempt.scorePercentage &&
-            a.timeTakenSeconds < myAttempt.timeTakenSeconds)
+            a.timeTakenSeconds < myAttempt.timeTakenSeconds),
       ).length;
-      percentile = Math.round(((totalToday - betterCount - 1) / totalToday) * 100);
+      percentile = Math.round(
+        ((totalToday - betterCount - 1) / totalToday) * 100,
+      );
     }
 
     return NextResponse.json({
