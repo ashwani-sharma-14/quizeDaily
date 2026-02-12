@@ -38,15 +38,17 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-slate-50 min-h-screen`}
       >
         {adsenseClientId && (
-     <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClientId}`}
-     crossOrigin="anonymous"></script>
+          <script
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClientId}`}
+            crossOrigin="anonymous"
+          ></script>
         )}
         <AuthProvider>
           <Header />
           <main className="max-w-5xl mx-auto px-4 py-6">{children}</main>
           <Toaster position="top-center" richColors />
           <Footer />
-
         </AuthProvider>
       </body>
     </html>

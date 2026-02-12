@@ -14,7 +14,7 @@ declare global {
 }
 
 const SLOT_IDS: Record<string, string> = {
-  header: "5135739460",   // replace with real IDs
+  header: "5135739460", // replace with real IDs
   between: "1885925440",
   sidebar: "2509576128",
 };
@@ -28,9 +28,7 @@ export function AdSlot({ slot, className = "" }: AdSlotProps) {
     if (!adRef.current) return;
 
     // ✅ If ad already initialized, don't push again
-    if (
-      adRef.current.getAttribute("data-adsbygoogle-status") === "done"
-    ) {
+    if (adRef.current.getAttribute("data-adsbygoogle-status") === "done") {
       return;
     }
 

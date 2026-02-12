@@ -231,6 +231,28 @@ export default function QuizPage() {
     }
   }, [quiz, answers, timeElapsed, exam, router, submitting]);
 
+  const handleConfirmSubmit = useCallback(() => {
+    if (!quiz || submitting) return;
+
+    const unanswered = answers.filter((a) => a === -1).length;
+
+    if (unanswered > 0) {
+      const confirmSubmit = confirm(
+        `You still have ${unanswered} unanswered question(s).\n\nAre you sure you want to submit the test?`,
+      );
+
+      if (!confirmSubmit) return;
+    } else {
+      const confirmSubmit = confirm(
+        "Are you sure you want to submit the test?",
+      );
+
+      if (!confirmSubmit) return;
+    }
+
+    handleSubmit();
+  }, [quiz, submitting, answers, handleSubmit]);
+
   const formatTime = (seconds: number) => {
     const m = Math.floor(seconds / 60);
     const s = seconds % 60;
@@ -309,197 +331,194 @@ export default function QuizPage() {
         }}
       />
 
-    <div className="max-w-6xl mx-auto px-4 lg:px-6 py-4">
+      <div className="max-w-6xl mx-auto px-4 lg:px-6 py-4">
+        {/* ───────────────── HEADER BAR ───────────────── */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge className="bg-blue-100 text-blue-800 border border-blue-300">
+              {exam}
+            </Badge>
 
-  {/* ───────────────── HEADER BAR ───────────────── */}
-  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+            <Badge variant="secondary">{quiz.date}</Badge>
 
-    <div className="flex flex-wrap items-center gap-2">
-      <Badge className="bg-blue-100 text-blue-800 border border-blue-300">
-        {exam}
-      </Badge>
+            <Badge className="bg-emerald-100 text-emerald-700 border border-emerald-300 text-xs">
+              🛡️ Proctored
+            </Badge>
+          </div>
 
-      <Badge variant="secondary">{quiz.date}</Badge>
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <Badge variant="outline" className="font-mono px-3 py-1">
+              ⏱ {formatTime(timeElapsed)}
+            </Badge>
 
-      <Badge className="bg-emerald-100 text-emerald-700 border border-emerald-300 text-xs">
-        🛡️ Proctored
-      </Badge>
-    </div>
+            <Badge variant="secondary">
+              {answeredCount}/{quiz.questions.length}
+            </Badge>
 
-    <div className="flex items-center gap-3 text-sm">
-      <Badge variant="outline" className="font-mono px-3 py-1">
-        ⏱ {formatTime(timeElapsed)}
-      </Badge>
-      <Badge variant="secondary">
-        {answeredCount}/{quiz.questions.length}
-      </Badge>
-    </div>
-  </div>
+            <Button
+              onClick={handleConfirmSubmit}
+              disabled={submitting}
+              variant="destructive"
+              className="h-9 text-xs sm:text-sm"
+            >
+              Finish Test
+            </Button>
+          </div>
+        </div>
 
-  <Progress value={progressPercent} className="h-2 mb-6" />
+        <Progress value={progressPercent} className="h-2 mb-6" />
 
-  {/* ───────────────── MAIN LAYOUT ───────────────── */}
-  <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        {/* ───────────────── MAIN LAYOUT ───────────────── */}
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          {/* ───────────── QUESTION AREA ───────────── */}
+          <div className="lg:col-span-3 space-y-5">
+            <AdSlot slot="header" />
 
-    {/* ───────────── QUESTION AREA ───────────── */}
-    <div className="lg:col-span-3 space-y-5">
+            <Card className="border shadow-sm">
+              <CardHeader className="pb-3 space-y-3">
+                {/* TOPIC BADGE - Full width */}
+                <div className="flex justify-between items-center">
+                  <Badge
+                    variant="outline"
+                    className="text-xs bg-purple-50 text-purple-700 border-purple-200"
+                  >
+                    📘 {question.topic}
+                  </Badge>
 
-      <AdSlot slot="header" />
+                  <span className="text-xs text-muted-foreground">
+                    Question {currentQ + 1} / {quiz.questions.length}
+                  </span>
+                </div>
 
-      <Card className="border shadow-sm">
-  <CardHeader className="pb-3 space-y-3">
+                {/* QUESTION TEXT */}
+                <CardTitle className="text-base sm:text-lg font-semibold leading-relaxed">
+                  <span className="text-blue-600 mr-2 font-bold">
+                    Q{currentQ + 1}.
+                  </span>
 
-    {/* TOPIC BADGE - Full width */}
-    <div className="flex justify-between items-center">
-      <Badge
-        variant="outline"
-        className="text-xs bg-purple-50 text-purple-700 border-purple-200"
-      >
-        📘 {question.topic}
-      </Badge>
+                  {quizLang === "hi" && question.questionHi
+                    ? question.questionHi
+                    : question.question}
+                </CardTitle>
+              </CardHeader>
 
-      <span className="text-xs text-muted-foreground">
-        Question {currentQ + 1} / {quiz.questions.length}
-      </span>
-    </div>
+              <CardContent className="space-y-3 pt-2">
+                {(quizLang === "hi" && question.optionsHi
+                  ? question.optionsHi
+                  : question.options
+                ).map((option, idx) => {
+                  const isSelected = answers[currentQ] === idx;
 
-    {/* QUESTION TEXT */}
-    <CardTitle className="text-base sm:text-lg font-semibold leading-relaxed">
-      <span className="text-blue-600 mr-2 font-bold">
-        Q{currentQ + 1}.
-      </span>
-
-      {quizLang === "hi" && question.questionHi
-        ? question.questionHi
-        : question.question}
-    </CardTitle>
-
-  </CardHeader>
-
-  <CardContent className="space-y-3 pt-2">
-
-    {(quizLang === "hi" && question.optionsHi
-      ? question.optionsHi
-      : question.options
-    ).map((option, idx) => {
-      const isSelected = answers[currentQ] === idx;
-
-      return (
-        <button
-          key={idx}
-          onClick={() => selectAnswer(idx)}
-          disabled={submitting}
-          className={`w-full text-left p-3 sm:p-4 rounded-xl border transition-all text-sm sm:text-base
+                  return (
+                    <button
+                      key={idx}
+                      onClick={() => selectAnswer(idx)}
+                      disabled={submitting}
+                      className={`w-full text-left p-3 sm:p-4 rounded-xl border transition-all text-sm sm:text-base
           ${
             isSelected
               ? "border-blue-500 bg-blue-50 text-blue-900 font-medium shadow-sm"
               : "border-border hover:border-blue-300 hover:bg-slate-50"
           }
           ${submitting ? "opacity-50 cursor-not-allowed" : ""}`}
-        >
-          <div className="flex items-start gap-3">
-            <span
-              className={`min-w-[28px] h-7 flex items-center justify-center rounded-full text-xs font-semibold
+                    >
+                      <div className="flex items-start gap-3">
+                        <span
+                          className={`min-w-[28px] h-7 flex items-center justify-center rounded-full text-xs font-semibold
               ${
                 isSelected
                   ? "bg-blue-600 text-white"
                   : "bg-muted text-muted-foreground"
               }`}
-            >
-              {String.fromCharCode(65 + idx)}
-            </span>
-            <span className="leading-relaxed">{option}</span>
+                        >
+                          {String.fromCharCode(65 + idx)}
+                        </span>
+                        <span className="leading-relaxed">{option}</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </CardContent>
+            </Card>
+
+            {/* ───────────── NAVIGATION BUTTONS ───────────── */}
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+              <Button
+                variant="outline"
+                onClick={() => setCurrentQ((q) => Math.max(0, q - 1))}
+                disabled={currentQ === 0}
+                className="w-full sm:w-auto"
+              >
+                ← Previous
+              </Button>
+
+              <span className="text-sm text-muted-foreground">
+                {currentQ + 1} / {quiz.questions.length}
+              </span>
+
+              {currentQ < quiz.questions.length - 1 ? (
+                <Button
+                  onClick={() => setCurrentQ((q) => q + 1)}
+                  className="w-full sm:w-auto"
+                >
+                  Next →
+                </Button>
+              ) : (
+                <Button
+                  onClick={handleSubmit}
+                  disabled={submitting}
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white w-full sm:w-auto"
+                >
+                  {submitting ? "Submitting..." : "Submit Quiz ✓"}
+                </Button>
+              )}
+            </div>
+
+            {/* 💻 Desktop Ad (below navigation buttons) */}
+            <div className="hidden lg:block mt-4">
+              <AdSlot slot="between" key={`desktop-q-ad-${currentQ}`} />
+            </div>
           </div>
-        </button>
-      );
-    })}
 
-  </CardContent>
-</Card>
+          {/* ───────────── SIDEBAR (DESKTOP NAVIGATOR) ───────────── */}
+          <div className="lg:col-span-1">
+            <div className="lg:sticky lg:top-6 space-y-4">
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-sm font-semibold">
+                    Question Navigator
+                  </CardTitle>
+                </CardHeader>
 
-
-      <AdSlot slot="between" key={`q-ad-${currentQ}`} />
-
-      {/* ───────────── NAVIGATION BUTTONS ───────────── */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-
-        <Button
-          variant="outline"
-          onClick={() => setCurrentQ((q) => Math.max(0, q - 1))}
-          disabled={currentQ === 0}
-          className="w-full sm:w-auto"
-        >
-          ← Previous
-        </Button>
-
-        <span className="text-sm text-muted-foreground">
-          {currentQ + 1} / {quiz.questions.length}
-        </span>
-
-        {currentQ < quiz.questions.length - 1 ? (
-          <Button
-            onClick={() => setCurrentQ((q) => q + 1)}
-            className="w-full sm:w-auto"
-          >
-            Next →
-          </Button>
-        ) : (
-          <Button
-            onClick={handleSubmit}
-            disabled={submitting}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white w-full sm:w-auto"
-          >
-            {submitting ? "Submitting..." : "Submit Quiz ✓"}
-          </Button>
-        )}
-      </div>
-    </div>
-
-    {/* ───────────── SIDEBAR (DESKTOP NAVIGATOR) ───────────── */}
-    <div className="lg:col-span-1">
-
-      <div className="lg:sticky lg:top-6 space-y-4">
-
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-semibold">
-              Question Navigator
-            </CardTitle>
-          </CardHeader>
-
-          <CardContent>
-            <div className="grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-4 gap-2">
-              {quiz.questions.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setCurrentQ(i)}
-                  className={`h-9 rounded-md text-sm font-medium transition-all
+                <CardContent>
+                  <div className="grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-4 gap-2">
+                    {quiz.questions.map((_, i) => (
+                      <button
+                        key={i}
+                        onClick={() => setCurrentQ(i)}
+                        className={`h-9 rounded-md text-sm font-medium transition-all
                     ${
                       i === currentQ
                         ? "bg-blue-600 text-white"
                         : answers[i] !== -1
-                        ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                        : "bg-muted text-muted-foreground hover:bg-muted/80"
+                          ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                          : "bg-muted text-muted-foreground hover:bg-muted/80"
                     }`}
-                >
-                  {i + 1}
-                </button>
-              ))}
+                      >
+                        {i + 1}
+                      </button>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              <AdSlot slot="sidebar" />
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         <AdSlot slot="sidebar" />
-
       </div>
-    </div>
-
-  </div>
-
-  <AdSlot slot="sidebar" />
-
-</div>
-
     </>
   );
 }
