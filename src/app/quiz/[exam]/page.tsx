@@ -381,7 +381,7 @@ export default function QuizPage() {
                   </span>
                   {option}
                 </button>
-              );
+             );
             })}
           </CardContent>
         </Card>
