@@ -18,11 +18,41 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "QuizDaily – Daily AI-Generated Quizzes for JEE, NEET & SSC",
+  title: {
+    default: "QuizDaily – Daily AI-Generated Quizzes for JEE, NEET & SSC",
+    template: "%s | QuizDaily"
+  },
   description:
-    "Practice daily AI-generated quizzes for JEE, NEET, and SSC exams. Free, exam-pattern questions every day with instant results and topic-wise analysis.",
-  keywords:
-    "JEE quiz, NEET quiz, SSC quiz, daily quiz, exam preparation, AI quiz",
+    "Master your exam preparation with QuizDaily. Free, daily AI-generated mock tests for JEE Main, NEET UG, and SSC CGL. Get instant results and topic-wise analysis.",
+  keywords: [
+    "JEE Main mock test", "NEET UG practice", "SSC CGL quiz", "daily current affairs", "AI quiz generator", "free online test series", "competitive exams India", "exam preparation", "previous year questions"
+  ],
+  authors: [{ name: "QuizDaily" }],
+  creator: "QuizDaily",
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: "https://daily-quizzes.vercel.app/",
+    title: "QuizDaily – Daily AI-Generated Quizzes",
+    description: "Free, AI-generated daily mock tests for JEE, NEET, and SSC with instant detailed analysis.",
+    siteName: "QuizDaily",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "QuizDaily – AI Quizzes for JEE, NEET & SSC",
+    description: "Free daily mock tests for Indian competitive exams.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
 };
 
 export default function RootLayout({
