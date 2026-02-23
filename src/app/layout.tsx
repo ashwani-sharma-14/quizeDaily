@@ -36,11 +36,20 @@ export const metadata: Metadata = {
     title: "QuizDaily – Daily AI-Generated Quizzes",
     description: "Free, AI-generated daily mock tests for JEE, NEET, and SSC with instant detailed analysis.",
     siteName: "QuizDaily",
+    images: [
+      {
+        url: "https://daily-quizzes.vercel.app/icon.svg",
+        width: 800,
+        height: 600,
+        alt: "QuizDaily Logo",
+      }
+    ]
   },
   twitter: {
     card: "summary_large_image",
-    title: "QuizDaily – AI Quizzes for JEE, NEET & SSC",
+    title: "Daily Quizzes – AI Quizzes for JEE, NEET & SSC",
     description: "Free daily mock tests for Indian competitive exams.",
+    images: ["https://daily-quizzes.vercel.app/icon.svg"],
   },
   robots: {
     index: true,
