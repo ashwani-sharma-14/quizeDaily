@@ -9,7 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { AdSlot } from "@/components/ad-slot";
+// import { AdSlot } from "@/components/ad-slot";
 
 const exams = [
   {
@@ -113,7 +113,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <AdSlot slot="header" />
+      {/* <AdSlot slot="header" /> */}
 
       {/* ───────────── EXAM SECTION ───────────── */}
       <section id="exams" className="max-w-6xl mx-auto px-4">        <div className="text-center mb-12">
@@ -173,7 +173,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <AdSlot slot="between" />
+      {/* <AdSlot slot="between" /> */}
 
       <Separator className="max-w-6xl mx-auto" />
 
@@ -229,7 +229,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <AdSlot slot="between" />
+      {/* <AdSlot slot="between" /> */}
     </div>
   );
 }
