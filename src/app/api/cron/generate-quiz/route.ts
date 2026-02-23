@@ -34,5 +34,5 @@ async function handler(req: NextRequest) {
   }
 }
 
-export const POST = process.env.NODE_ENV === "development" ? handler : verifySignatureAppRouter(handler);
-export const GET = process.env.NODE_ENV === "development" ? handler : verifySignatureAppRouter(handler);
+export const POST = process.env.NODE_ENV !== "production" ? handler : verifySignatureAppRouter(handler);
+export const GET = process.env.NODE_ENV !== "production" ? handler : verifySignatureAppRouter(handler);
