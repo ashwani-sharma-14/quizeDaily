@@ -5,6 +5,7 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 
 import { AuthProvider } from "@/components/auth-provider";
+import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 const geistSans = Geist({
@@ -93,6 +94,7 @@ export default function RootLayout({
           <Footer />
         </AuthProvider>
       </body>
+      <Analytics />
     </html>
   );
 }
