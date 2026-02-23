@@ -56,11 +56,7 @@ export default function HomePage() {
 
   return (
     <div className="space-y-20">
-
-      {/* ───────────── HERO SECTION ───────────── */}
       <section className="relative text-center py-20 px-4 overflow-hidden">
-
-        {/* Background Gradient Glow */}
         <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[900px] bg-linear-to-br from-blue-200 via-purple-200 to-emerald-200 opacity-40 blur-3xl rounded-full pointer-events-none" />
 
         <div className="relative max-w-3xl mx-auto">
