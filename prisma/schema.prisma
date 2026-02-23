@@ -83,3 +83,13 @@ model AttemptAnswer {
 
   @@index([quizAttemptId])
 }
+
+model ContactQuery {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  message   String
+  createdAt DateTime @default(now())
+
+  @@map("queries")
+}

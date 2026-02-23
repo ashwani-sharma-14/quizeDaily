@@ -12,7 +12,7 @@ export default function LoginPage() {
           <div className="w-14 h-14 rounded-xl bg-blue-600 flex items-center justify-center mx-auto mb-3">
             <span className="text-white font-bold text-xl">Q</span>
           </div>
-          <CardTitle className="text-2xl">Sign in to QuizDaily</CardTitle>
+          <CardTitle className="text-2xl">Sign in to Daily Quizzes</CardTitle>
           <p className="text-sm text-muted-foreground mt-2">
             Track your scores, compete on leaderboards, and see your progress
             over time.
@@ -46,7 +46,7 @@ export default function LoginPage() {
 
           <div className="text-center space-y-2 pt-2">
             <p className="text-xs text-muted-foreground">
-              You can also use QuizDaily without signing in.
+              You can also use Daily Quizzes without signing in.
             </p>
             <div className="grid grid-cols-3 gap-2 text-xs text-muted-foreground">
               <div className="bg-muted/50 rounded-lg p-2">

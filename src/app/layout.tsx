@@ -19,29 +19,29 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "QuizDaily – Daily AI-Generated Quizzes for JEE, NEET & SSC",
-    template: "%s | QuizDaily"
+    default: "Daily Quizzes – Daily AI-Generated Quizzes for JEE, NEET & SSC",
+    template: "%s | Daily Quizzes"
   },
   description:
-    "Master your exam preparation with QuizDaily. Free, daily AI-generated mock tests for JEE Main, NEET UG, and SSC CGL. Get instant results and topic-wise analysis.",
+    "Master your exam preparation with Daily Quizzes. Free, daily AI-generated mock tests for JEE Main, NEET UG, and SSC CGL. Get instant results and topic-wise analysis.",
   keywords: [
     "JEE Main mock test", "NEET UG practice", "SSC CGL quiz", "daily current affairs", "AI quiz generator", "free online test series", "competitive exams India", "exam preparation", "previous year questions"
   ],
-  authors: [{ name: "QuizDaily" }],
-  creator: "QuizDaily",
+  authors: [{ name: "Daily Quizzes" }],
+  creator: "Daily Quizzes",
   openGraph: {
     type: "website",
     locale: "en_IN",
     url: "https://daily-quizzes.vercel.app/",
-    title: "QuizDaily – Daily AI-Generated Quizzes",
+    title: "Daily Quizzes – Daily AI-Generated Quizzes",
     description: "Free, AI-generated daily mock tests for JEE, NEET, and SSC with instant detailed analysis.",
-    siteName: "QuizDaily",
+    siteName: "Daily Quizzes",
     images: [
       {
         url: "https://daily-quizzes.vercel.app/og-image.png",
         width: 800,
         height: 600,
-        alt: "QuizDaily Logo",
+        alt: "Daily Quizzes Logo",
       }
     ]
   },

@@ -11,7 +11,7 @@ export function Header() {
             <span className="text-white font-bold text-sm">Q</span>
           </div>
           <span className="font-semibold text-lg text-foreground">
-            QuizDaily
+            Daily Quizzes
           </span>
         </Link>
         <nav className="flex items-center gap-4 text-sm">
@@ -20,6 +20,12 @@ export function Header() {
             className="text-muted-foreground hover:text-foreground transition-colors"
           >
             Home
+          </Link>
+          <Link
+            href="/blogs"
+            className="text-muted-foreground hover:text-foreground transition-colors"
+          >
+            Blogs
           </Link>
           <Link
             href="/dashboard"
