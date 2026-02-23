@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AdSlot } from "./ad-slot";
+// import { AdSlot } from "./ad-slot";
 import { UserMenu } from "./user-menu";
 
 export function Header() {
@@ -36,7 +36,7 @@ export function Header() {
           <UserMenu />
         </nav>
       </div>
-      <AdSlot slot="header" />
+      {/* <AdSlot slot="header" /> */}
     </header>
   );
 }
