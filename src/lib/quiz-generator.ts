@@ -1,10 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { Quiz, ExamType, Question } from "./types";
 
-// ─────────────────────────────────────────────
-// AI GENERATION (PRODUCTION LEVEL)
-// ─────────────────────────────────────────────
-
 export async function generateQuizWithAI(
   exam: ExamType,
   date: string,
@@ -50,14 +46,23 @@ SSC CGL STANDARD:
 `,
   };
 
-  const prompt = `
+  let allQuestions: Question[] = [];
+  let attempts = 0;
+  const MAX_ATTEMPTS = 5;
+
+  while (allQuestions.length < questionCount && attempts < MAX_ATTEMPTS) {
+    attempts++;
+    const remaining = questionCount - allQuestions.length;
+    console.log(`[QuizGen] Attempt ${attempts}: Requesting ${remaining} questions for ${exam}`);
+
+    const prompt = `
 You are a senior competitive exam paper setter in India.
 
-Generate a FULL ${exam} test.
+Generate ${remaining} questions for a ${exam} test.
 
 DATE: ${date}
 DURATION: ${durationMinutes} minutes
-TOTAL QUESTIONS: ${questionCount}
+TOTAL EXAM QUESTIONS: ${questionCount} (You need to generate ${remaining} questions now)
 
 ${EXAM_INTELLIGENCE[exam]}
 
@@ -73,11 +78,10 @@ GENERAL RULES:
 - Distribute correctIndex evenly.
 
 SUBJECT DISTRIBUTION:
-${
-  isWeekend
-    ? "Distribute evenly across all subjects."
-    : "Focus on one main subject but include 20% cross-topic integration."
-}
+${isWeekend
+        ? "Distribute evenly across all subjects."
+        : "Focus on one main subject but include 20% cross-topic integration."
+      }
 
 LANGUAGE REQUIREMENT:
 - Generate BOTH English and Hindi simultaneously.
@@ -117,64 +121,65 @@ Structure:
 }
 
 STRICT:
-- Exactly ${questionCount} questions
+- Exactly ${remaining} questions Neither Less Nor More
 - Exactly 4 options in both languages
 - correctIndex between 0–3
-- No duplicate questions
+- No duplicate questions (ensure they are entirely different from standard past questions)
 `;
 
-  const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
-    contents: prompt,
-  });
+    try {
+      const response = await ai.models.generateContent({
+        model: "gemma-3-27b-it",
+        contents: prompt,
+      });
 
-  const rawText = response.text?.trim() ?? "";
+      const rawText = response.text?.trim() ?? "";
+      let jsonStr = rawText;
 
-  // Remove markdown fences if present
-  let jsonStr = rawText;
-  if (jsonStr.startsWith("```")) {
-    jsonStr = jsonStr.replace(/^```(?:json)?\n?/, "").replace(/\n?```$/, "");
+      if (jsonStr.startsWith("```")) {
+        jsonStr = jsonStr.replace(/^```(?:json)?\n?/, "").replace(/\n?```[^]*$/, "");
+      }
+      const startIdx = jsonStr.indexOf("{");
+      const endIdx = jsonStr.lastIndexOf("}");
+      if (startIdx !== -1 && endIdx !== -1) {
+        jsonStr = jsonStr.substring(startIdx, endIdx + 1);
+      }
+
+      const parsed = JSON.parse(jsonStr);
+
+      if (!parsed.questions || !Array.isArray(parsed.questions)) {
+        console.warn(`[QuizGen] Attempt ${attempts}: Invalid JSON structure. Retrying...`);
+        continue;
+      }
+
+      const validQuestions = parsed.questions.filter((q: any, i: number) => {
+        try {
+          if (!q.question || !q.questionHi) throw new Error("Missing bilingual question");
+          if (!Array.isArray(q.options) || q.options.length !== 4) throw new Error("Invalid English options");
+          if (!Array.isArray(q.optionsHi) || q.optionsHi.length !== 4) throw new Error("Invalid Hindi options");
+          if (typeof q.correctIndex !== "number" || q.correctIndex < 0 || q.correctIndex > 3) throw new Error("Invalid correctIndex");
+          if (!q.topic) q.topic = "General";
+          return true;
+        } catch (e: any) {
+          console.warn(`[QuizGen] Dropping invalid question at index ${i}: ${e.message}`);
+          return false;
+        }
+      });
+
+      allQuestions = [...allQuestions, ...validQuestions];
+
+      if (allQuestions.length > questionCount) {
+        allQuestions = allQuestions.slice(0, questionCount);
+      }
+
+    } catch (error) {
+      console.error(`[QuizGen] Attempt ${attempts} failed:`, error);
+    }
   }
 
-  const parsed = JSON.parse(jsonStr);
-
-  // ─────────────────────────────────────────────
-  // VALIDATION LAYER (VERY IMPORTANT)
-  // ─────────────────────────────────────────────
-
-  if (!parsed.questions || !Array.isArray(parsed.questions)) {
-    throw new Error("Invalid quiz structure");
+  if (allQuestions.length < questionCount) {
+    throw new Error(`Failed to generate the exact number of questions. Got ${allQuestions.length}/${questionCount} after ${MAX_ATTEMPTS} attempts.`);
   }
-
-  if (parsed.questions.length !== questionCount) {
-    throw new Error("Incorrect number of questions generated");
-  }
-
-  parsed.questions.forEach((q: Question, i: number) => {
-    if (!q.question || !q.questionHi) {
-      throw new Error(`Missing bilingual question at index ${i}`);
-    }
-
-    if (!Array.isArray(q.options) || q.options.length !== 4) {
-      throw new Error(`Invalid English options at index ${i}`);
-    }
-
-    if (!Array.isArray(q.optionsHi) || q.optionsHi.length !== 4) {
-      throw new Error(`Invalid Hindi options at index ${i}`);
-    }
-
-    if (
-      typeof q.correctIndex !== "number" ||
-      q.correctIndex < 0 ||
-      q.correctIndex > 3
-    ) {
-      throw new Error(`Invalid correctIndex at ${i}`);
-    }
-
-    if (!q.topic) {
-      q.topic = "General";
-    }
-  });
 
   return {
     exam,
@@ -184,6 +189,6 @@ STRICT:
       totalQuestions: questionCount,
       createdAt: new Date().toISOString(),
     },
-    questions: parsed.questions,
+    questions: allQuestions,
   };
 }

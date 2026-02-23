@@ -60,8 +60,7 @@ export default function QuizPage() {
       .then(async (r) => {
         if (!r.ok) {
           const data = await r.json().catch(() => ({}));
-          // throw new Error(data.error || "Failed to load quiz");
-          toast.error(data.error || "Failed to load quiz");
+          throw new Error(data.error || "Failed to load quiz");
         }
         return r.json();
       })
@@ -415,21 +414,19 @@ export default function QuizPage() {
                       onClick={() => selectAnswer(idx)}
                       disabled={submitting}
                       className={`w-full text-left p-3 sm:p-4 rounded-xl border transition-all text-sm sm:text-base
-          ${
-            isSelected
-              ? "border-blue-500 bg-blue-50 text-blue-900 font-medium shadow-sm"
-              : "border-border hover:border-blue-300 hover:bg-slate-50"
-          }
+          ${isSelected
+                          ? "border-blue-500 bg-blue-50 text-blue-900 font-medium shadow-sm"
+                          : "border-border hover:border-blue-300 hover:bg-slate-50"
+                        }
           ${submitting ? "opacity-50 cursor-not-allowed" : ""}`}
                     >
                       <div className="flex items-start gap-3">
                         <span
                           className={`min-w-[28px] h-7 flex items-center justify-center rounded-full text-xs font-semibold
-              ${
-                isSelected
-                  ? "bg-blue-600 text-white"
-                  : "bg-muted text-muted-foreground"
-              }`}
+              ${isSelected
+                              ? "bg-blue-600 text-white"
+                              : "bg-muted text-muted-foreground"
+                            }`}
                         >
                           {String.fromCharCode(65 + idx)}
                         </span>
@@ -497,13 +494,12 @@ export default function QuizPage() {
                         key={i}
                         onClick={() => setCurrentQ(i)}
                         className={`h-9 rounded-md text-sm font-medium transition-all
-                    ${
-                      i === currentQ
-                        ? "bg-blue-600 text-white"
-                        : answers[i] !== -1
-                          ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                          : "bg-muted text-muted-foreground hover:bg-muted/80"
-                    }`}
+                    ${i === currentQ
+                            ? "bg-blue-600 text-white"
+                            : answers[i] !== -1
+                              ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                              : "bg-muted text-muted-foreground hover:bg-muted/80"
+                          }`}
                       >
                         {i + 1}
                       </button>

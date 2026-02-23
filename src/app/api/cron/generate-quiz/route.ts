@@ -3,39 +3,36 @@ import { ExamType } from "@/lib/types";
 import { generateQuizWithAI } from "@/lib/quiz-generator";
 import { setCachedQuiz } from "@/lib/cache";
 import { getToday } from "@/lib/auth";
+import { verifySignatureAppRouter } from "@upstash/qstash/nextjs";
 
-export async function GET(req: NextRequest) {
-  const authHeader = req.headers.get("authorization");
-  const cronSecret = process.env.CRON_SECRET;
+export const maxDuration = 60; // Max allowed for Vercel Hobby plan
 
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+async function handler(req: NextRequest) {
+  try {
+    const url = new URL(req.url);
+    const exam = url.searchParams.get("exam") as ExamType;
 
-  const exams: ExamType[] = ["JEE", "NEET", "SSC"];
-  const todayDate = getToday();
-
-  const results: Record<string, string> = {};
-
-  for (const exam of exams) {
-    const key = `${exam}:${todayDate}`;
-
-    try {
-      const quiz = await generateQuizWithAI(exam, todayDate);
-      await setCachedQuiz(exam, todayDate, quiz);
-      results[key] = "generated";
-    } catch (error) {
-      console.error(`Quiz generation failed for ${exam}`, error);
-      results[key] = "failed";
+    if (!exam || !["JEE", "NEET", "SSC"].includes(exam)) {
+      return NextResponse.json({ error: "Invalid or missing exam parameter" }, { status: 400 });
     }
 
-    // small delay to avoid hitting RPM limit
-    await new Promise((res) => setTimeout(res, 800));
-  }
+    const todayDate = getToday();
+    console.log(`[QStash Cron] Starting AI Generation for ${exam}`);
 
-  return NextResponse.json({
-    success: true,
-    date: todayDate,
-    results,
-  });
+    const quiz = await generateQuizWithAI(exam, todayDate);
+    await setCachedQuiz(exam, todayDate, quiz);
+
+    return NextResponse.json({
+      success: true,
+      exam,
+      date: todayDate,
+      message: `${exam} quiz successfully generated and cached.`,
+    });
+  } catch (error) {
+    console.error(`[QStash Cron] Quiz generation failed:`, error);
+    return NextResponse.json({ error: "Job failed" }, { status: 500 });
+  }
 }
+
+export const POST = process.env.NODE_ENV === "development" ? handler : verifySignatureAppRouter(handler);
+export const GET = process.env.NODE_ENV === "development" ? handler : verifySignatureAppRouter(handler);
