@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     siteName: "QuizDaily",
     images: [
       {
-        url: "https://daily-quizzes.vercel.app/icon.svg",
+        url: "https://daily-quizzes.vercel.app/og-image.png",
         width: 800,
         height: 600,
         alt: "QuizDaily Logo",
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Daily Quizzes – AI Quizzes for JEE, NEET & SSC",
     description: "Free daily mock tests for Indian competitive exams.",
-    images: ["https://daily-quizzes.vercel.app/icon.svg"],
+    images: ["https://daily-quizzes.vercel.app/og-image.png"],
   },
   robots: {
     index: true,
@@ -61,6 +61,9 @@ export const metadata: Metadata = {
       'max-image-preview': 'large',
       'max-snippet': -1,
     },
+  },
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION,
   },
 };
 
